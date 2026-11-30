@@ -1,4 +1,4 @@
-package qlsv;
+package bai1;
 
 import java.sql.Connection;
 import java.sql.DriverManager;

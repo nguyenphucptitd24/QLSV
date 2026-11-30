@@ -1,4 +1,4 @@
-package qlsv.bai2;
+package bai2;
 
 import javax.swing.UIManager;
 

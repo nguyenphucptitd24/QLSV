@@ -1,9 +1,8 @@
-package qlsv.bai2;
+package bai2;
 
 import java.util.List;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
-import qlsv.SV;
 
 /**
  * Tang View (MVC): Giao dien Tra cuu & Luu thong tin sinh vien (Bai 2).

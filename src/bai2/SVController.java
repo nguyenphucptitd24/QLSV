@@ -1,9 +1,7 @@
-package qlsv.bai2;
+package bai2;
 
 import java.sql.SQLException;
 import java.util.List;
-import qlsv.DAOSV;
-import qlsv.SV;
 
 /**
  * Tang Controller (MVC) cho Use Case "Luu thong tin sinh vien" & "Tra cuu thong tin sinh vien".

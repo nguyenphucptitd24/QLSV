@@ -1,4 +1,4 @@
-package qlsv;
+package bai2;
 
 /**
  * Lop thuc the thuan SV - dai dien, quan ly thong tin doi tuong sinh vien.
