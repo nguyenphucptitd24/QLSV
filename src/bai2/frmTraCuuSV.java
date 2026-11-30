@@ -16,32 +16,32 @@ public class frmTraCuuSV extends javax.swing.JFrame {
         this.controller.loadDanhSachSV();
     }
 
-    public void hienThiDanhSachSV(List<SV> dsSV) {
+    public void hienThiGiaoDienVaDanhSach(List<SinhVien> danhSachSV) {
         DefaultTableModel model = (DefaultTableModel) tblSV.getModel();
         model.setRowCount(0);
         int stt = 1;
-        for (SV sv : dsSV) {
+        for (SinhVien sv : danhSachSV) {
             model.addRow(new Object[]{
                 stt++,
                 sv.getMaSV(),
-                sv.getHodem(),
-                sv.getTenSV(),
-                sv.getTelSV(),
-                sv.getEmailSV()
+                sv.getHoDem(),
+                sv.getTen(),
+                sv.getSdt(),
+                sv.getEmail()
             });
         }
     }
 
-    public void showInfo(String message) {
+    public void capNhatGiaoDien(List<SinhVien> danhSachSVCapNhat) {
+        hienThiGiaoDienVaDanhSach(danhSachSVCapNhat);
+    }
+
+    public void thongBao(String message) {
         JOptionPane.showMessageDialog(this, message, "Thông báo", JOptionPane.INFORMATION_MESSAGE);
     }
 
-    public void showWarning(String message) {
-        JOptionPane.showMessageDialog(this, message, "Cảnh báo", JOptionPane.WARNING_MESSAGE);
-    }
-
-    public void showError(String message) {
-        JOptionPane.showMessageDialog(this, message, "Lỗi", JOptionPane.ERROR_MESSAGE);
+    public void baoLoi(String message) {
+        JOptionPane.showMessageDialog(this, message, "Thông báo lỗi", JOptionPane.WARNING_MESSAGE);
     }
 
     @SuppressWarnings("unchecked")

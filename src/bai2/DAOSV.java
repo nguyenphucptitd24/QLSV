@@ -14,89 +14,57 @@ public class DAOSV {
     public static final String DB_USER = "root";
     public static final String DB_PASS = "Matkhau2021";
 
-    public static final int RESULT_ERROR = 0;
-    public static final int RESULT_EXISTS = 3;
-    public static final int RESULT_ADDED = 10;
-    public static final int RESULT_UPDATED = 20;
-
     private Connection getConnection() throws ClassNotFoundException, SQLException {
         Class.forName("com.mysql.cj.jdbc.Driver");
         return DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
     }
 
-    public int addSV(SV vSV) throws ClassNotFoundException, SQLException {
-        int result = RESULT_ERROR;
-        String checkSql = "SELECT MASV FROM sv WHERE MASV = ?";
-        String insertSql = "INSERT INTO sv (MASV, TENSV, HODEM, TELSV, EMAILSV) VALUES (?, ?, ?, ?, ?)";
-
+    public boolean kiemTraTonTai(String maSV) throws ClassNotFoundException, SQLException {
+        String sql = "SELECT MASV FROM sv WHERE MASV = ?";
         try (Connection conn = getConnection();
-             PreparedStatement checkStmt = conn.prepareStatement(checkSql)) {
-            checkStmt.setString(1, vSV.getMaSV());
-            try (ResultSet rs = checkStmt.executeQuery()) {
-                if (!rs.next()) {
-                    try (PreparedStatement insertStmt = conn.prepareStatement(insertSql)) {
-                        insertStmt.setString(1, vSV.getMaSV());
-                        insertStmt.setString(2, vSV.getTenSV());
-                        insertStmt.setString(3, vSV.getHodem());
-                        insertStmt.setString(4, vSV.getTelSV());
-                        insertStmt.setString(5, vSV.getEmailSV());
-                        if (insertStmt.executeUpdate() > 0) {
-                            result = RESULT_ADDED;
-                        }
-                    }
-                } else {
-                    result = RESULT_EXISTS;
-                }
-            }
-        } catch (SQLException e) {
-            System.err.println("Loi connect DB");
-            e.printStackTrace();
-            throw e;
-        }
-        return result;
-    }
-
-    public int saveOrUpdateSV(SV vSV) throws ClassNotFoundException, SQLException {
-        String checkSql = "SELECT MASV FROM sv WHERE MASV = ?";
-        String insertSql = "INSERT INTO sv (MASV, TENSV, HODEM, TELSV, EMAILSV) VALUES (?, ?, ?, ?, ?)";
-        String updateSql = "UPDATE sv SET HODEM = ?, TENSV = ?, TELSV = ?, EMAILSV = ? WHERE MASV = ?";
-
-        try (Connection conn = getConnection();
-             PreparedStatement checkStmt = conn.prepareStatement(checkSql)) {
-            checkStmt.setString(1, vSV.getMaSV());
-            try (ResultSet rs = checkStmt.executeQuery()) {
-                if (!rs.next()) {
-                    try (PreparedStatement insertStmt = conn.prepareStatement(insertSql)) {
-                        insertStmt.setString(1, vSV.getMaSV());
-                        insertStmt.setString(2, vSV.getTenSV());
-                        insertStmt.setString(3, vSV.getHodem());
-                        insertStmt.setString(4, vSV.getTelSV());
-                        insertStmt.setString(5, vSV.getEmailSV());
-                        return insertStmt.executeUpdate() > 0 ? RESULT_ADDED : RESULT_ERROR;
-                    }
-                } else {
-                    try (PreparedStatement updateStmt = conn.prepareStatement(updateSql)) {
-                        updateStmt.setString(1, vSV.getHodem());
-                        updateStmt.setString(2, vSV.getTenSV());
-                        updateStmt.setString(3, vSV.getTelSV());
-                        updateStmt.setString(4, vSV.getEmailSV());
-                        updateStmt.setString(5, vSV.getMaSV());
-                        return updateStmt.executeUpdate() > 0 ? RESULT_UPDATED : RESULT_ERROR;
-                    }
-                }
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, maSV);
+            try (ResultSet rs = stmt.executeQuery()) {
+                return rs.next();
             }
         }
     }
 
-    public List<SV> getAllSV() throws ClassNotFoundException, SQLException {
-        List<SV> list = new ArrayList<>();
+    public boolean themMoiSinhVien(SinhVien sv) throws ClassNotFoundException, SQLException {
+        String sql = "INSERT INTO sv (MASV, HODEM, TENSV, TELSV, EMAILSV) VALUES (?, ?, ?, ?, ?)";
+        try (Connection conn = getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, sv.getMaSV());
+            stmt.setString(2, sv.getHoDem());
+            stmt.setString(3, sv.getTen());
+            stmt.setString(4, sv.getSdt());
+            stmt.setString(5, sv.getEmail());
+            return stmt.executeUpdate() > 0;
+        }
+    }
+
+    public boolean capNhatThongTinSV(SinhVien sv) throws ClassNotFoundException, SQLException {
+        String sql = "UPDATE sv SET HODEM = ?, TENSV = ?, TELSV = ?, EMAILSV = ? WHERE MASV = ?";
+        try (Connection conn = getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, sv.getHoDem());
+            stmt.setString(2, sv.getTen());
+            stmt.setString(3, sv.getSdt());
+            stmt.setString(4, sv.getEmail());
+            stmt.setString(5, sv.getMaSV());
+            return stmt.executeUpdate() > 0;
+        }
+    }
+
+    public List<SinhVien> truyVanDanhSachSV() throws ClassNotFoundException, SQLException {
+        List<SinhVien> danhSachSV = new ArrayList<>();
         String sql = "SELECT MASV, HODEM, TENSV, TELSV, EMAILSV FROM sv ORDER BY MASV";
 
         try (Connection conn = getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql);
              ResultSet rs = stmt.executeQuery()) {
             while (rs.next()) {
-                list.add(new SV(
+                danhSachSV.add(new SinhVien(
                         rs.getString("MASV"),
                         rs.getString("HODEM"),
                         rs.getString("TENSV"),
@@ -105,12 +73,12 @@ public class DAOSV {
                 ));
             }
         }
-        return list;
+        return danhSachSV;
     }
 
-    public List<SV> searchSV(String maSV, String hoDem, String tenSV, String telSV, String emailSV)
+    public List<SinhVien> traCuuSinhVien(String maSV, String hoDem, String ten, String sdt, String email)
             throws ClassNotFoundException, SQLException {
-        List<SV> list = new ArrayList<>();
+        List<SinhVien> danhSachSV = new ArrayList<>();
         StringBuilder sql = new StringBuilder(
                 "SELECT MASV, HODEM, TENSV, TELSV, EMAILSV FROM sv WHERE 1=1");
         List<String> params = new ArrayList<>();
@@ -123,17 +91,17 @@ public class DAOSV {
             sql.append(" AND HODEM LIKE ?");
             params.add("%" + hoDem.trim() + "%");
         }
-        if (tenSV != null && !tenSV.trim().isEmpty()) {
+        if (ten != null && !ten.trim().isEmpty()) {
             sql.append(" AND TENSV LIKE ?");
-            params.add("%" + tenSV.trim() + "%");
+            params.add("%" + ten.trim() + "%");
         }
-        if (telSV != null && !telSV.trim().isEmpty()) {
+        if (sdt != null && !sdt.trim().isEmpty()) {
             sql.append(" AND TELSV LIKE ?");
-            params.add("%" + telSV.trim() + "%");
+            params.add("%" + sdt.trim() + "%");
         }
-        if (emailSV != null && !emailSV.trim().isEmpty()) {
+        if (email != null && !email.trim().isEmpty()) {
             sql.append(" AND EMAILSV LIKE ?");
-            params.add("%" + emailSV.trim() + "%");
+            params.add("%" + email.trim() + "%");
         }
         sql.append(" ORDER BY MASV");
 
@@ -144,7 +112,7 @@ public class DAOSV {
             }
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
-                    list.add(new SV(
+                    danhSachSV.add(new SinhVien(
                             rs.getString("MASV"),
                             rs.getString("HODEM"),
                             rs.getString("TENSV"),
@@ -154,6 +122,6 @@ public class DAOSV {
                 }
             }
         }
-        return list;
+        return danhSachSV;
     }
 }
