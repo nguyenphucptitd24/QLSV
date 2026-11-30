@@ -1,4 +1,3 @@
--- Script tao CSDL qlsv va bang sv (tuong thich cho ca Bai 1 va Bai 2)
 CREATE SCHEMA IF NOT EXISTS `qlsv` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE `qlsv`;
 

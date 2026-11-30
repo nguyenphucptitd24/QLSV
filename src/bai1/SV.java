@@ -1,8 +1,5 @@
 package bai1;
 
-/**
- * Lop thuc the thuan SV - dai dien, quan ly thong tin doi tuong sinh vien.
- */
 public class SV {
     private String masv;
     private String hodem;
